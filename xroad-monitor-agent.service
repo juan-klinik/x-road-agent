@@ -1,0 +1,42 @@
+[Unit]
+Description=X-Road Monitoring Agent
+Documentation=https://docs.x-road.global
+After=network-online.target xroad-proxy.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=xroad-monitor
+Group=xroad-monitor
+WorkingDirectory=/opt/xroad-monitor-agent
+EnvironmentFile=/etc/xroad-monitor-agent/config.env
+ExecStart=/opt/xroad-monitor-agent/venv/bin/python -m agent
+
+Restart=always
+RestartSec=10
+TimeoutStopSec=30
+StandardOutput=journal
+StandardError=journal
+
+# --- Hardening ---
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+ReadWritePaths=/var/lib/xroad-monitor-agent
+ReadOnlyPaths=/etc/xroad /etc/xroad-monitor-agent
+
+# --- Resource limits ---
+MemoryMax=256M
+CPUQuota=20%
+
+[Install]
+WantedBy=multi-user.target
